@@ -12,7 +12,7 @@ Vendor: Huawei Technologies Co., Ltd.
 %global debug_package %{nil}
 
 BuildRequires: cmake, make, gcc, gcc-c++, bpftool
-Requires:      /bin/sh  clang cmake make libbpf-devel bpftool
+Requires:      /bin/sh  clang cmake make libbpf-devel bpftool libbpf
 
 %description
 The ubs-virt-optimizer tool can identify bottlenecks in Ascend virtualization scenarios, optimize their deployment, and handle the necessary adjustments.
