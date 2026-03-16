@@ -11,7 +11,7 @@ Vendor: Huawei Technologies Co., Ltd.
 
 %global debug_package %{nil}
 
-BuildRequires: cmake, make, gcc, gcc-c++, bpftool libbpf pkgconfig libbpf-devel clang 
+BuildRequires: cmake, make, gcc, gcc-c++, bpftool libbpf pkgconfig libbpf-devel clang
 Requires:      /bin/sh  clang cmake make libbpf-devel bpftool libbpf
 
 %description
