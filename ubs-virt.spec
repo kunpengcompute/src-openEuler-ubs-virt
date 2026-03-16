@@ -1,4 +1,3 @@
-最终版本：
 # -*- rpm-spec -*-
 Name:        ubs-virt
 Version:     1.0.0
@@ -16,7 +15,7 @@ BuildRequires: cmake, make, gcc, gcc-c++, bpftool
 Requires:      /bin/sh
 
 %description
-The ubs-optimizer tool can identify bottlenecks in Ascend virtualization scenarios, optimize their deployment, and handle the necessary adjustments.
+The ubs-virt-optimizer tool can identify bottlenecks in Ascend virtualization scenarios, optimize their deployment, and handle the necessary adjustments.
 
 %prep
 echo "=== PREP: Unzip the source code ==="
@@ -62,17 +61,17 @@ mkdir -p %{buildroot}/usr/share/doc/%{name}
 echo "ubs-virt meta package - the actual binaries are in ubs-optimizer subpackage." > %{buildroot}/usr/share/doc/%{name}/README
 set +x
 
-%package -n ubs-optimizer
+%package -n ubs-virt-optimizer
 Summary: ubs optimizer binary package
 Requires: /bin/sh
 
-%description -n ubs-optimizer
+%description -n ubs-virt-optimizer
 The ubs-virt subpackage, the real product.
 
 %files
 %doc /usr/share/doc/%{name}/README
 
-%files -n ubs-optimizer
+%files -n ubs-virt-optimizer
 %doc /usr/share/doc/%{name}/README
 %attr(755,root,root) /usr/local/sbin/ubs-opt
 %attr(755,root,root) /usr/local/sbin/ubs-opt-guard
