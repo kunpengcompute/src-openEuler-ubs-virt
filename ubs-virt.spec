@@ -80,3 +80,6 @@ The ubs-virt subpackage, the real product.
 %attr(644,root,root) /usr/local/sbin/ubs-optimizer/config.json
 
 
+%changelog
+* Mon Mar 17 2026 luojinjie <luojinjie1@h-partners.com> - 1.0.0-1
+- Initial release of ubs-virt
