@@ -1,10 +1,10 @@
 %global version    1.0.0
-%global release_version 1
+%global release_version 2
 %global __strip /bin/true
 
 Name:       ubs-virt
 Version:    1.0.0
-Release:    1
+Release:    2
 Summary:    ubs-virt
 License:    MulanPSL2
 Source0:    %{name}.tar.gz
@@ -116,5 +116,8 @@ fi
 %attr(0644, root, root) /usr/lib/systemd/system/vas-daemon.service
 
 %changelog
-* Fri Apr 24 2026 Zeren Lu <luzeren@h-partners.com> - 1.0.0-1
+* Fri Apr 24 2026 Zeren Lu <luzeren@h-partners.com> - 1.0.0-2
 - Package init
+
+* Fri Apr 24 2026 Zeren Lu <luzeren@h-partners.com> - 1.0.0-1
+- 
