@@ -39,21 +39,25 @@ require_file debian/rules
 require_file debian/changelog
 require_file debian/copyright
 
-for package in virt-awaresched ubs-optimizer ubs-virt-ovs; do
+for package in virt-awaresched ubs-optimizer; do
     require_contains debian/control "^Package: ${package}$"
     require_file "debian/${package}.install"
 done
 
+require_file debian/ubs-virt-ovs.install
+
 require_contains debian/control "^Package: ubs-virt$"
 require_contains debian/control "virt-awaresched"
 require_contains debian/control "ubs-optimizer"
-require_contains debian/control "ubs-virt-ovs"
+require_not_contains debian/control "^Package: ubs-virt-ovs$"
+require_not_contains debian/control "ubs-virt-ovs \\(= \\$\\{binary:Version\\}\\)"
 require_not_contains debian/control "vcann-rt"
 require_not_contains debian/control "ubs-virt-enpu-vcann"
 
 require_contains debian/rules "build_virt_awaresched"
 require_contains debian/rules "build_ubs_optimizer"
-require_contains debian/rules "build_ubs_virt_ovs"
+require_not_contains debian/rules "build_ubs_virt_ovs"
+require_not_contains debian/rules "cmake --install .*ubs-virt-ovs"
 require_not_contains debian/rules "vcann"
 
 require_file debian/virt-awaresched.postinst

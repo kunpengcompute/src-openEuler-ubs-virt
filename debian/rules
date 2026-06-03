@@ -18,7 +18,6 @@ override_dh_auto_configure:
 override_dh_auto_build:
 	$(MAKE) -f debian/rules build_virt_awaresched
 	$(MAKE) -f debian/rules build_ubs_optimizer
-	$(MAKE) -f debian/rules build_ubs_virt_ovs
 
 build_virt_awaresched:
 	cd virt-awaresched && bash build.sh all
@@ -33,12 +32,6 @@ build_ubs_optimizer:
 		-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 	cmake --build $(BUILD_ROOT)/ubs-optimizer --parallel
 
-build_ubs_virt_ovs:
-	cmake -S ubs-virt-ovs -B $(BUILD_ROOT)/ubs-virt-ovs \
-		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
-		-DCMAKE_INSTALL_PREFIX=/usr
-	cmake --build $(BUILD_ROOT)/ubs-virt-ovs --parallel
-
 override_dh_auto_install:
 	install -d $(TMP_ROOT)/usr/local/vas/bin
 	install -d $(TMP_ROOT)/usr/local/bin
@@ -52,8 +45,6 @@ override_dh_auto_install:
 	install -m 0500 $(BUILD_ROOT)/ubs-optimizer/src/server/ubs-opt-guard $(TMP_ROOT)/usr/local/sbin/ubs-opt-guard
 	install -m 0500 $(BUILD_ROOT)/ubs-optimizer/src/optimizer/ubs-opt-tuner $(TMP_ROOT)/usr/local/sbin/ubs-opt-tuner
 	install -m 0600 virt-optimizer/ebpf/src/default_config.json $(TMP_ROOT)/usr/local/sbin/ubs-optimizer/config.json
-	cmake --install $(BUILD_ROOT)/ubs-virt-ovs --prefix=$(TMP_ROOT)/usr
-	install -D -m 0644 ubs-virt-ovs/build/ubs-virt-ovs.service $(TMP_ROOT)/usr/lib/systemd/system/ubs-virt-ovs.service
 
 override_dh_auto_test:
 	@echo "Skipping package build tests."

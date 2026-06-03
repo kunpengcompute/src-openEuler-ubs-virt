@@ -11,9 +11,9 @@
 | `ubs-virt` | meta 包，依赖所有运行组件 |
 | `virt-awaresched` | `vas_daemon`、`vasctl`、`vas-daemon.service` |
 | `ubs-optimizer` | `ubs-opt`、`ubs-opt-guard`、`ubs-opt-tuner`、`config.json` |
-| `ubs-virt-ovs` | `ubs-virt-ovs`、`ubs-virt-ovs.service` |
 
 `ubs-virt-enpu/vcann-rt` 当前不在 DEB 打包范围内。
+`ubs-virt-ovs` 的打包脚本暂时保留在 `debian/` 目录中，但当前不生成对应 deb 包，也不会被 `ubs-virt` meta 包依赖。
 
 ## 构建
 

@@ -27,7 +27,6 @@ Architecture: arm64
 Depends:
  virt-awaresched (= ${binary:Version}),
  ubs-optimizer (= ${binary:Version}),
- ubs-virt-ovs (= ${binary:Version}),
  ${misc:Depends},
 Description: Meta package for ubs-virt components.
  This package depends on the ubs-virt runtime components packaged from the
@@ -54,13 +53,3 @@ Depends:
  ${misc:Depends},
 Description: UBS virtualization optimizer tools.
  ubs-optimizer provides bottleneck detection and tuning command line tools.
-
-Package: ubs-virt-ovs
-Section: admin
-Architecture: arm64
-Depends:
- libboundscheck,
- systemd,
- ${misc:Depends},
-Description: UBS Virt OVS service.
- ubs-virt-ovs provides network capability management for specified URMA devices.
