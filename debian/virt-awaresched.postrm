@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    rm -rf /usr/local/vas
+    rm -rf /var/run/vas
+fi
+
+exit 0

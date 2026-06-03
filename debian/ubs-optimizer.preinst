@@ -1,0 +1,51 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "install" ] || [ "$1" = "upgrade" ]; then
+    if [ ! -f /proc/config.gz ]; then
+        echo "[Error] Config file: '/proc/config.gz' not exists, please confirm the kernel access configuration enabled."
+        exit 1
+    fi
+
+    check_bpf_config() {
+        config_name="$1"
+        status="$(zcat /proc/config.gz | grep "^${config_name}=" || true)"
+        if [ -z "$status" ]; then
+            echo "${config_name} not exists."
+            return 1
+        fi
+        case "$status" in
+            *=y|*=m)
+                echo "${config_name} enabled (${status})"
+                return 0
+                ;;
+            *)
+                echo "${config_name} disabled (${status})"
+                return 1
+                ;;
+        esac
+    }
+
+    echo "Checking BPF configs..."
+    check_bpf_config CONFIG_BPF
+    bpf_status=$?
+    check_bpf_config CONFIG_BPF_SYSCALL
+    bpf_syscall_status=$?
+    check_bpf_config CONFIG_BPF_EVENTS
+    bpf_events_status=$?
+    check_bpf_config CONFIG_BPF_JIT
+    bpf_jit_status=$?
+
+    if [ "$bpf_status" -ne 0 ] || [ "$bpf_syscall_status" -ne 0 ] || [ "$bpf_events_status" -ne 0 ] || [ "$bpf_jit_status" -ne 0 ]; then
+        echo "[Error] CONFIG_BPF should be enabled. Please make sure configs [CONFIG_BPF, CONFIG_BPF_SYSCALL, CONFIG_BPF_EVENTS, CONFIG_BPF_JIT] enabled and recompile kernel."
+        exit 1
+    fi
+
+    echo "Checking vsock config..."
+    if ! lsmod | grep -q vsock; then
+        echo "[Error] vsock not ready. Please refer to the user guide Chapter 4.1 to enable the vsock module."
+        exit 1
+    fi
+fi
+
+exit 0

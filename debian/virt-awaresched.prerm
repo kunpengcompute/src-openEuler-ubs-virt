@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "remove" ] && command -v systemctl >/dev/null 2>&1; then
+    if systemctl cat vas-daemon.service >/dev/null 2>&1; then
+        systemctl stop vas-daemon.service || true
+        systemctl disable vas-daemon.service || true
+    fi
+    if systemctl list-units --type=service | grep -q vas-daemon.service; then
+        systemctl reset-failed vas-daemon.service || true
+    fi
+    rm -f /etc/systemd/system/vas-daemon.service
+    systemctl daemon-reload || true
+fi
+
+exit 0

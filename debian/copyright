@@ -1,0 +1,12 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ubs-virt
+Source: https://gitee.com/openeuler/ubs-virt
+
+Files: *
+Copyright: 2025 Huawei Technologies Co., Ltd.
+License: MulanPSL-2
+
+License: MulanPSL-2
+ This package is licensed under the Mulan Permissive Software License,
+ Version 2. See the upstream LICENSE file in the source package for the
+ complete license text.

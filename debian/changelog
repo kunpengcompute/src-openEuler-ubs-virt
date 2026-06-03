@@ -1,0 +1,5 @@
+ubs-virt (1.0.0-1) unstable; urgency=medium
+
+  * Add Debian packaging for virt-awaresched, ubs-optimizer, and ubs-virt-ovs.
+
+ -- openEuler ubs-virt maintainers <dev@openeuler.org>  Mon, 01 Jun 2026 18:00:00 +0800

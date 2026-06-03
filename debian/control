@@ -1,0 +1,66 @@
+Source: ubs-virt
+Section: admin
+Priority: optional
+Maintainer: openEuler ubs-virt maintainers
+Rules-Requires-Root: no
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ make,
+ gcc,
+ g++,
+ patch,
+ pkg-config,
+ clang,
+ bpftool,
+ libbpf-dev,
+ rapidjson-dev,
+ libvirt-dev,
+ libboundscheck,
+ systemd,
+Standards-Version: 4.6.2
+Homepage: https://gitee.com/openeuler/ubs-virt
+
+Package: ubs-virt
+Section: metapackages
+Architecture: arm64
+Depends:
+ virt-awaresched (= ${binary:Version}),
+ ubs-optimizer (= ${binary:Version}),
+ ubs-virt-ovs (= ${binary:Version}),
+ ${misc:Depends},
+Description: Meta package for ubs-virt components.
+ This package depends on the ubs-virt runtime components packaged from the
+ ubs-virt source tree.
+
+Package: virt-awaresched
+Section: admin
+Architecture: arm64
+Depends:
+ libvirt0,
+ libboundscheck,
+ libcap2,
+ systemd,
+ ${misc:Depends},
+Description: Virtualization-aware scheduling daemon and CLI.
+ virt-awaresched provides the VAS daemon and vasctl command line utility.
+
+Package: ubs-optimizer
+Section: admin
+Architecture: arm64
+Depends:
+ libbpf1,
+ systemd,
+ ${misc:Depends},
+Description: UBS virtualization optimizer tools.
+ ubs-optimizer provides bottleneck detection and tuning command line tools.
+
+Package: ubs-virt-ovs
+Section: admin
+Architecture: arm64
+Depends:
+ libboundscheck,
+ systemd,
+ ${misc:Depends},
+Description: UBS Virt OVS service.
+ ubs-virt-ovs provides network capability management for specified URMA devices.

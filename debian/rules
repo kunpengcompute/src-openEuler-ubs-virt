@@ -1,0 +1,77 @@
+#!/usr/bin/make -f
+
+export DH_VERBOSE = 1
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+BUILD_ROOT := $(CURDIR)/debian/build
+TMP_ROOT := $(CURDIR)/debian/tmp
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	rm -rf $(BUILD_ROOT) $(TMP_ROOT)
+
+override_dh_auto_configure:
+	@echo "Configuration is handled by component build steps."
+
+override_dh_auto_build:
+	$(MAKE) -f debian/rules build_virt_awaresched
+	$(MAKE) -f debian/rules build_ubs_optimizer
+	$(MAKE) -f debian/rules build_ubs_virt_ovs
+
+build_virt_awaresched:
+	cd virt-awaresched && bash build.sh all
+
+build_ubs_optimizer:
+	mkdir -p $(BUILD_ROOT)/ubs-optimizer
+	if [ ! -f virt-optimizer/ebpf/src/client/bpfs/vmlinux.h ] && [ ! -f /usr/include/vmlinux.h ]; then \
+		bpftool btf dump file /sys/kernel/btf/vmlinux format c > virt-optimizer/ebpf/src/client/bpfs/vmlinux.h; \
+	fi
+	cmake -S virt-optimizer/ebpf -B $(BUILD_ROOT)/ubs-optimizer \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+	cmake --build $(BUILD_ROOT)/ubs-optimizer --parallel
+
+build_ubs_virt_ovs:
+	cmake -S ubs-virt-ovs -B $(BUILD_ROOT)/ubs-virt-ovs \
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DCMAKE_INSTALL_PREFIX=/usr
+	cmake --build $(BUILD_ROOT)/ubs-virt-ovs --parallel
+
+override_dh_auto_install:
+	install -d $(TMP_ROOT)/usr/local/vas/bin
+	install -d $(TMP_ROOT)/usr/local/bin
+	install -d $(TMP_ROOT)/var/log/vas
+	install -d $(TMP_ROOT)/var/run/vas
+	install -m 0500 virt-awaresched/build/bin/vas_daemon $(TMP_ROOT)/usr/local/vas/bin/vas_daemon
+	install -m 0500 virt-awaresched/build/bin/vasctl $(TMP_ROOT)/usr/local/bin/vasctl
+	install -D -m 0644 virt-awaresched/vas-daemon.service $(TMP_ROOT)/usr/lib/systemd/system/vas-daemon.service
+	install -d $(TMP_ROOT)/usr/local/sbin/ubs-optimizer
+	install -m 0500 $(BUILD_ROOT)/ubs-optimizer/src/client/ubs-opt $(TMP_ROOT)/usr/local/sbin/ubs-opt
+	install -m 0500 $(BUILD_ROOT)/ubs-optimizer/src/server/ubs-opt-guard $(TMP_ROOT)/usr/local/sbin/ubs-opt-guard
+	install -m 0500 $(BUILD_ROOT)/ubs-optimizer/src/optimizer/ubs-opt-tuner $(TMP_ROOT)/usr/local/sbin/ubs-opt-tuner
+	install -m 0600 virt-optimizer/ebpf/src/default_config.json $(TMP_ROOT)/usr/local/sbin/ubs-optimizer/config.json
+	cmake --install $(BUILD_ROOT)/ubs-virt-ovs --prefix=$(TMP_ROOT)/usr
+	install -D -m 0644 ubs-virt-ovs/build/ubs-virt-ovs.service $(TMP_ROOT)/usr/lib/systemd/system/ubs-virt-ovs.service
+
+override_dh_auto_test:
+	@echo "Skipping package build tests."
+
+override_dh_installsystemd:
+	@echo "Skipping dh_installsystemd: maintainer scripts preserve RPM service behavior."
+
+override_dh_usrlocal:
+	@echo "Skipping dh_usrlocal: upstream RPM layout installs commands under /usr/local."
+
+override_dh_strip_nondeterminism:
+	@echo "Skipping dh_strip_nondeterminism: openEuler debhelper package does not provide it."
+
+override_dh_fixperms:
+	@echo "Skipping dh_fixperms: permissions are set to match the RPM file modes."
+
+override_dh_dwz:
+	@echo "Skipping dh_dwz: openEuler container does not provide dwz by default."
+
+override_dh_shlibdeps:
+	@echo "Skipping dh_shlibdeps: RPM-installed libraries are not visible to dpkg-shlibdeps in openEuler."
