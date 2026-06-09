@@ -1,5 +1,5 @@
 %global version    1.0.0
-%global release_version 3
+%global release_version 4
 %global __strip /bin/true
 %define debug_package %{nil}
 
@@ -28,28 +28,28 @@ BuildRequires: libbpf-devel
 BuildRequires: clang
 BuildRequires: rapidjson-devel
 
-Requires: virt-awaresched = %{version}-%{release}
-Requires: virt-optimizer = %{version}-%{release}
+Requires: %{name}-awaresched = %{version}-%{release}
+Requires: %{name}-optimizer = %{version}-%{release}
 
 %description
-ubs-virt is a meta package. It installs virt-awaresched and virt-optimizer.
+ubs-virt is a meta package. It installs ubs-virt-awaresched and ubs-virt-optimizer.
 
 %define service_name vas-daemon.service
 %define project_dir %{_builddir}/%{name}
 %define awaresched_dir %{project_dir}/virt-awaresched
 %define optimizer_dir %{project_dir}/virt-optimizer
 
-%package -n virt-awaresched
-Summary: virt-awaresched
+%package awaresched
+Summary: ubs-virt awaresched package
 Requires: libvirt
 Requires: libboundscheck
 Requires: libcap
 Requires: systemd
 
-%description -n virt-awaresched
-virt-awaresched build
+%description awaresched
+ubs-virt-awaresched provides the virt-awaresched service and command line tools.
 
-%package -n virt-optimizer
+%package optimizer
 Summary: ubs virt optimizer package
 Requires: /bin/sh
 Requires: clang
@@ -59,8 +59,8 @@ Requires: libbpf-devel
 Requires: bpftool
 Requires: libbpf
 
-%description -n virt-optimizer
-The virt-optimizer tool can identify bottlenecks in Ascend virtualization scenarios, optimize their deployment, and handle the necessary adjustments.
+%description optimizer
+The ubs-virt-optimizer tool can identify bottlenecks in Ascend virtualization scenarios, optimize their deployment, and handle the necessary adjustments.
 
 %prep
 %setup -q -T -b 0 -c -n ubs-virt
@@ -68,14 +68,14 @@ The virt-optimizer tool can identify bottlenecks in Ascend virtualization scenar
 %build
 echo "=== BUILD: virt-awaresched ==="
 if cd virt-awaresched; then
-if ! bash build.sh; then
-echo "[ERROR] Failed to build virt-awaresched"
-exit 1
-fi
-cd -
+    if ! bash build.sh; then
+        echo "[ERROR] Failed to build virt-awaresched"
+        exit 1
+    fi
+    cd -
 else
-echo "[ERROR] Failed to change directory to virt-awaresched"
-exit 1
+    echo "[ERROR] Failed to change directory to virt-awaresched"
+    exit 1
 fi
 
 echo "=== BUILD: virt-optimizer ==="
@@ -85,19 +85,19 @@ USR_VMLINUX_H_PATH=/usr/include/vmlinux.h
 VMLINUX_H_PATH=%{optimizer_dir}/ebpf/src/client/bpfs/vmlinux.h
 
 if [ ! -f "$VMLINUX_H_PATH" ]; then
-if [ -f "$USR_VMLINUX_H_PATH" ]; then
-echo "Use /usr/include/vmlinux.h in the system"
-cp "$USR_VMLINUX_H_PATH" "$VMLINUX_H_PATH"
+    if [ -f "$USR_VMLINUX_H_PATH" ]; then
+        echo "Use /usr/include/vmlinux.h in the system"
+        cp "$USR_VMLINUX_H_PATH" "$VMLINUX_H_PATH"
+    else
+        echo "Generate vmlinux.h from kernel"
+        bpftool btf dump file /sys/kernel/btf/vmlinux format c > "$VMLINUX_H_PATH" || {
+            echo "[ERROR] Failed to generate vmlinux.h"
+            exit 1
+        }
+        echo "vmlinux.h generated successfully"
+    fi
 else
-echo "Generate vmlinux.h from kernel"
-bpftool btf dump file /sys/kernel/btf/vmlinux format c > "$VMLINUX_H_PATH" || {
-echo "[ERROR] Failed to generate vmlinux.h"
-exit 1
-}
-echo "vmlinux.h generated successfully"
-fi
-else
-echo "The source code directory already contains vmlinux.h"
+    echo "The source code directory already contains vmlinux.h"
 fi
 
 echo "=== BUILD: cmake configure virt-optimizer ==="
@@ -130,61 +130,61 @@ install -D -m 0755 %{optimizer_dir}/build/release/src/server/ubs-opt-guard %{bui
 install -D -m 0755 %{optimizer_dir}/build/release/src/optimizer/ubs-opt-tuner %{buildroot}/usr/local/sbin/ubs-opt-tuner
 install -D -m 0644 %{optimizer_dir}/ebpf/src/default_config.json %{buildroot}/usr/local/sbin/ubs-optimizer/config.json
 
-%pre -n virt-awaresched
+%pre awaresched
 set -e
 if systemctl cat %{service_name} >/dev/null 2>&1 ; then
-systemctl stop %{service_name} || true
-systemctl disable %{service_name} || true
+    systemctl stop %{service_name} || true
+    systemctl disable %{service_name} || true
 fi
 
-%post -n virt-awaresched
+%post awaresched
 set -e
 systemctl daemon-reload
 systemctl enable %{service_name}
 if ! systemctl is-active --quiet %{service_name}; then
-systemctl start %{service_name}
+    systemctl start %{service_name}
 fi
 
-%preun -n virt-awaresched
+%preun awaresched
 set -e
 if [ "$1" -ne 0 ]; then
-echo "skip preun"
-exit 0
+    echo "skip preun"
+    exit 0
 fi
 
 if systemctl cat %{service_name} >/dev/null 2>&1 ; then
-systemctl stop %{service_name} || true
-systemctl disable %{service_name} || true
+    systemctl stop %{service_name} || true
+    systemctl disable %{service_name} || true
 fi
 
 if systemctl list-units --type=service | grep -q %{service_name}; then
-systemctl reset-failed %{service_name} || true
+    systemctl reset-failed %{service_name} || true
 fi
 
 service_file="/etc/systemd/system/vas-daemon.service"
 if [ -f "$service_file" ]; then
-rm -rf $service_file
+    rm -rf $service_file
 fi
 
 systemctl daemon-reload
 
-%postun -n virt-awaresched
+%postun awaresched
 if [ "$1" -ne 0 ]; then
-echo "skip postun"
-exit 0
+    echo "skip postun"
+    exit 0
 fi
 
 if [ -d /usr/local/vas ]; then
-rm -rf /usr/local/vas
+    rm -rf /usr/local/vas
 fi
 
 if [ -d /var/run/vas ]; then
-rm -rf /var/run/vas
+    rm -rf /var/run/vas
 fi
 
 %files
 
-%files -n virt-awaresched
+%files awaresched
 %attr(0550, root, root) %dir /usr/local/vas
 %attr(0500, root, root) %dir /usr/local/vas/bin
 %attr(0750, root, root) %dir /var/log/vas
@@ -193,7 +193,7 @@ fi
 %attr(0500, root, root) /usr/local/bin/vasctl
 %attr(0644, root, root) /usr/lib/systemd/system/vas-daemon.service
 
-%files -n virt-optimizer
+%files optimizer
 %attr(0755, root, root) /usr/local/sbin/ubs-opt
 %attr(0755, root, root) /usr/local/sbin/ubs-opt-guard
 %attr(0755, root, root) /usr/local/sbin/ubs-opt-tuner
@@ -201,15 +201,14 @@ fi
 %attr(0644, root, root) /usr/local/sbin/ubs-optimizer/config.json
 
 %changelog
+* Sat Jun 06 2026 l30067380 <l30067380@users.noreply.gitcode.com> - 1.0.0-4
+- Add ubs-virt-optimizer subpackage and make ubs-virt a meta package
 
-* Thu May 28 2026 l30067380 [l30067380@users.noreply.gitcode.com](mailto:l30067380@users.noreply.gitcode.com) - 1.0.0-3
+* Thu May 28 2026 l30067380 <l30067380@users.noreply.gitcode.com> - 1.0.0-3
+- Add ubs-virt-optimizer subpackage and make ubs-virt a meta package
 
-- Add virt-optimizer subpackage and make ubs-virt a meta package
-
-* Fri Apr 24 2026 Zeren Lu [luzeren@h-partners.com](mailto:luzeren@h-partners.com) - 1.0.0-2
-
+* Fri Apr 24 2026 Zeren Lu <luzeren@h-partners.com> - 1.0.0-2
 - Package init
 
-* Fri Apr 24 2026 Zeren Lu [luzeren@h-partners.com](mailto:luzeren@h-partners.com) - 1.0.0-1
-
+* Fri Apr 24 2026 Zeren Lu <luzeren@h-partners.com> - 1.0.0-1
 - Package init
