@@ -1,36 +1,35 @@
 # ubs-virt
 
-#### Description
-Ubs-virt supports virtualization and pooling, live migration policy decision, fast recovery and disaester recovery, and fast communication between VMs and containers, significantly improving virtualization performance.
+This repository provides openEuler DEB packaging metadata for `ubs-virt`.
 
-#### Software Architecture
-Software architecture description
+## Package Scope
 
-#### Installation
+One source package currently produces the following binary packages:
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+| Package | Contents |
+| --- | --- |
+| `ubs-virt` | Meta package depending on all runtime components |
+| `virt-awaresched` | `vas_daemon`, `vasctl`, `vas-daemon.service` |
+| `ubs-optimizer` | `ubs-opt`, `ubs-opt-guard`, `ubs-opt-tuner`, `config.json` |
 
-#### Instructions
+`ubs-virt-enpu/vcann-rt` is intentionally out of scope for this DEB packaging.
+The `ubs-virt-ovs` packaging scripts are kept under `debian/`, but the package
+is not built and is not pulled in by the `ubs-virt` meta package.
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## Build
 
-#### Contribution
+Run the packaging script with an upstream source tree:
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+```bash
+./build-deb.sh ubs-virt 1.0.0 /path/to/ubs-virt
+```
 
+The script creates `ubs-virt_1.0.0.orig.tar.gz`, copies this repository's `debian/` directory, and runs `dpkg-buildpackage -rfakeroot -us -uc`.
 
-#### Gitee Feature
+In an openEuler container, build dependencies are installed by `dnf`. Because `dpkg` cannot see RPM-installed dependencies, the script automatically adds `-d` to `dpkg-buildpackage` when `apt-get` is unavailable.
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+## Check
+
+```bash
+bash scripts/check-debian-packaging.sh
+```

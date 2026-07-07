@@ -1,37 +1,34 @@
 # ubs-virt
 
-#### 介绍
-Ubs-virt supports virtualization and pooling, live migration policy decision, fast recovery and disaester recovery, and fast communication between VMs and containers, significantly improving virtualization performance.
+该仓库提供 `ubs-virt` 的 openEuler DEB 打包配置。
 
-#### 软件架构
-软件架构说明
+## 打包范围
 
+当前一个源码包产出以下二进制包：
 
-#### 安装教程
+| 包名 | 内容 |
+| --- | --- |
+| `ubs-virt` | meta 包，依赖所有运行组件 |
+| `virt-awaresched` | `vas_daemon`、`vasctl`、`vas-daemon.service` |
+| `ubs-optimizer` | `ubs-opt`、`ubs-opt-guard`、`ubs-opt-tuner`、`config.json` |
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+`ubs-virt-enpu/vcann-rt` 当前不在 DEB 打包范围内。
+`ubs-virt-ovs` 的打包脚本暂时保留在 `debian/` 目录中，但当前不生成对应 deb 包，也不会被 `ubs-virt` meta 包依赖。
 
-#### 使用说明
+## 构建
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+准备上游源码目录后执行：
 
-#### 参与贡献
+```bash
+./build-deb.sh ubs-virt 1.0.0 /path/to/ubs-virt
+```
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+脚本会生成 `ubs-virt_1.0.0.orig.tar.gz`，拷贝本仓库的 `debian/` 目录，并执行 `dpkg-buildpackage -rfakeroot -us -uc`。
 
+在 openEuler 容器里，构建依赖通过 `dnf` 安装，`dpkg` 无法识别 RPM 数据库中的依赖状态，因此脚本会自动给 `dpkg-buildpackage` 增加 `-d` 跳过 `dpkg-checkbuilddeps`。
 
-#### 特技
+## 自检
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+```bash
+bash scripts/check-debian-packaging.sh
+```

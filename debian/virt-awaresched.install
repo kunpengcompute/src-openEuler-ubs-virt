@@ -1,0 +1,5 @@
+debian/tmp/usr/local/vas/bin/vas_daemon usr/local/vas/bin/
+debian/tmp/usr/local/bin/vasctl usr/local/bin/
+debian/tmp/usr/lib/systemd/system/vas-daemon.service usr/lib/systemd/system/
+debian/tmp/var/log/vas var/log/
+debian/tmp/var/run/vas var/run/

@@ -1,0 +1,2 @@
+debian/tmp/usr/bin/ubs-virt-ovs usr/bin/
+debian/tmp/usr/lib/systemd/system/ubs-virt-ovs.service usr/lib/systemd/system/

@@ -1,0 +1,4 @@
+debian/tmp/usr/local/sbin/ubs-opt usr/local/sbin/
+debian/tmp/usr/local/sbin/ubs-opt-guard usr/local/sbin/
+debian/tmp/usr/local/sbin/ubs-opt-tuner usr/local/sbin/
+debian/tmp/usr/local/sbin/ubs-optimizer/config.json usr/local/sbin/ubs-optimizer/
